@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.2.0-34D399?style=flat-square" /></a>
+  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.3.0-34D399?style=flat-square" /></a>
   <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-Skill%20%2B%20Hook-60A5FA?style=flat-square" />
   <img alt="Agents" src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-A78BFA?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/deps-Python%20stdlib%20only-111827?style=flat-square" />
@@ -92,6 +92,26 @@
       <code>beginner</code> 用通俗类比讲透概念；<code>senior</code> 跳过基础，直奔不变量、边界条件与设计取舍。
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <strong>📝 决策日志自动沉淀（ADR）</strong><br />
+      重大架构改动时自动往 <code>docs/architecture-decisions.md</code> 追加 3～5 行轻量记录：日期 + 改了什么 + 为什么没选另一方案。
+    </td>
+    <td width="50%">
+      <strong>⚡ Hook 自动感知大改动</strong><br />
+      通过 <code>PostToolUse</code> 钩子统计本轮修改文件数，跨 ≥3 个文件或改动核心配置时自动提醒补画差异图并同步全景文档。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>📋 PR 讲解卡片（<code>--pr</code>）</strong><br />
+      基于 <code>git diff</code> 一键生成带 Mermaid 差异图、风险点与测试清单的 PR 描述，直接复制粘贴。
+    </td>
+    <td width="50%">
+      <strong>📚 错题本 &amp; 一键安装脚本</strong><br />
+      <code>--quiz</code> 自动记录未掌握概念并适时复习；内置零依赖 <code>install.sh</code> 自动探测本机 Agent 并完成软链。
+    </td>
+  </tr>
 </table>
 
 ---
@@ -106,6 +126,7 @@
 | `/see-all --quiz off` | 关闭小测提问，保留 `/see-all` 模式 |
 | `/see-all --level beginner\|senior\|balanced` | 切换讲解视角（新手类比 / 资深取舍与边界 / 默认平衡） |
 | `/see-all --ui` | 生成零依赖交互式单文件 HTML 架构图（`architecture-map.html`） |
+| `/see-all --pr` | 基于 `git diff` 生成可复制粘贴的 PR 讲解卡片（差异图 + 风险 + 测试清单） |
 | `/see-all --full` | 重新扫描项目并从头生成 `architecture-overview.md` |
 | `/see-all --deep` | 仅对本轮做深度讲解（方案对比 + 边界情况 + 1 道小测） |
 
@@ -120,6 +141,7 @@
 ```bash
 git clone https://github.com/YuLing-YL/see-all-things.git
 cd see-all-things
+./install.sh          # 自动检测本机已安装的 Agent 并完成软链（可加 --dry-run 预览）
 ```
 
 然后按你使用的 Agent 选择对应方式（完整路径说明也会随版本发布在 [GitHub Releases](https://github.com/YuLing-YL/see-all-things/releases)）：
@@ -192,17 +214,20 @@ flowchart LR
 see-all-things/
 ├── plugin.json                      # 插件清单
 ├── hooks.json                       # Antigravity PreInvocation 钩子配置
+├── install.sh                       # 自动探测本机 Agent 并软链安装（支持 --dry-run）
 ├── assets/
 │   └── logo.svg                     # 矢量图标
 ├── hooks/
-│   └── pre_invocation.py            # 按对话状态轻量注入提醒（fail-open）
+│   ├── pre_invocation.py            # 按对话状态轻量注入提醒（fail-open）
+│   └── post_tool_use.py             # 自动感知多文件 / 核心配置大改动
 └── skills/
     └── see-all/
-        ├── SKILL.md                 # /see-all 指令规范、差异图、影响面与跨宿主兜底
+        ├── SKILL.md                 # /see-all 指令规范、差异图、ADR、PR 卡片与跨宿主兜底
         ├── templates/
         │   └── architecture-ui.html # 零依赖交互式单文件 HTML 架构图模板
         └── scripts/
-            └── toggle_state.py      # 会话级状态读写脚本（on/off/quiz/level/set-overview）
+            ├── toggle_state.py      # 会话级状态读写脚本（on/off/quiz/level/clear-sync）
+            └── quiz_log.py          # --quiz 错题本 / 掌握度追踪脚本
 ```
 
 ---

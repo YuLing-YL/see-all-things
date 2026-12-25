@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.2.0-34D399?style=flat-square" /></a>
+  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.3.0-34D399?style=flat-square" /></a>
   <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-Skill%20%2B%20Hook-60A5FA?style=flat-square" />
   <img alt="Agents" src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-A78BFA?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/deps-Python%20stdlib%20only-111827?style=flat-square" />
@@ -92,6 +92,26 @@ AI coding makes it easy to ship fast while **understanding nothing**:
       <code>beginner</code> adds plain explanations and analogies; <code>senior</code> focuses on invariants, edge cases, and trade-offs.
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <strong>📝 Automatic ADR Decision Log</strong><br />
+      Appends concise 3–5 line entries to <code>docs/architecture-decisions.md</code> on major changes (date, what changed, why not the alternative).
+    </td>
+    <td width="50%">
+      <strong>⚡ Auto-Detected Big Edits</strong><br />
+      <code>PostToolUse</code> hook flags turns touching ≥3 files or core config files so diagrams and overview docs stay in sync.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>📋 PR Summary Cards (<code>--pr</code>)</strong><br />
+      Turns <code>git diff</code> into a paste-ready PR description with a Mermaid diff diagram, blast radius, and test checklist.
+    </td>
+    <td width="50%">
+      <strong>📚 Quiz Log &amp; <code>install.sh</code></strong><br />
+      Tracks weakly understood <code>--quiz</code> topics for later review, and ships a zero-dependency <code>install.sh</code> auto-detector.
+    </td>
+  </tr>
 </table>
 
 ---
@@ -106,6 +126,7 @@ AI coding makes it easy to ship fast while **understanding nothing**:
 | `/see-all --quiz off` | Disable quiz questions while keeping `/see-all` on |
 | `/see-all --level beginner\|senior\|balanced` | Switch perspective (beginner analogy / senior trade-offs / balanced default) |
 | `/see-all --ui` | Generate a zero-dependency interactive HTML architecture map |
+| `/see-all --pr` | Generate a paste-ready PR summary card from `git diff` |
 | `/see-all --full` | Re-scan the project and regenerate `architecture-overview.md` |
 | `/see-all --deep` | Deep-dive explanation for the current turn only |
 
@@ -116,6 +137,7 @@ AI coding makes it easy to ship fast while **understanding nothing**:
 ```bash
 git clone https://github.com/YuLing-YL/see-all-things.git
 cd see-all-things
+./install.sh          # auto-detect installed agents (supports --dry-run)
 ```
 
 Exact paths for each agent are also included in every [GitHub Release](https://github.com/YuLing-YL/see-all-things/releases):

@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.2.0-34D399?style=flat-square" /></a>
+  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.3.0-34D399?style=flat-square" /></a>
   <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-Skill%20%2B%20Hook-60A5FA?style=flat-square" />
   <img alt="Agents" src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-A78BFA?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/deps-Python%20stdlib%20only-111827?style=flat-square" />
@@ -47,6 +47,7 @@
 | `/see-all --quiz off` | 質問モードのみオフ（`/see-all` は継続） |
 | `/see-all --level beginner\|senior\|balanced` | 解説レベル切替（初心者向け比喩 / シニア向け設計意図と境界条件 / 標準） |
 | `/see-all --ui` | 依存ゼロのインタラクティブ HTML アーキテクチャ図を生成 |
+| `/see-all --pr` | `git diff` からそのまま貼れる PR サマリーカードを生成 |
 | `/see-all --full` | プロジェクトを再スキャンして `architecture-overview.md` を再生成 |
 | `/see-all --deep` | 今回のターンのみ詳細解説（代替案・エッジケース・質問 1 問） |
 
@@ -57,6 +58,7 @@
 ```bash
 git clone https://github.com/YuLing-YL/see-all-things.git
 cd see-all-things
+./install.sh          # インストール済みエージェントを自動検出（--dry-run 対応）
 ```
 
 <details>

@@ -34,7 +34,16 @@ def main() -> None:
     parser.add_argument("--conversation-id", required=True, help="Current conversation ID.")
     parser.add_argument(
         "action",
-        choices=["on", "off", "status", "quiz-on", "quiz-off", "set-overview", "set-level"],
+        choices=[
+            "on",
+            "off",
+            "status",
+            "quiz-on",
+            "quiz-off",
+            "set-overview",
+            "set-level",
+            "clear-sync",
+        ],
         help="State action to perform.",
     )
     parser.add_argument("--quiz", action="store_true", help="Enable quiz mode when turning on.")
@@ -55,8 +64,12 @@ def main() -> None:
         "quiz": False,
         "level": "balanced",
         "overviewPath": "",
+        "touchedFiles": [],
+        "needsOverviewSync": False,
     }
     entry.setdefault("level", "balanced")
+    entry.setdefault("touchedFiles", [])
+    entry.setdefault("needsOverviewSync", False)
     now = datetime.now(timezone.utc).isoformat()
 
     if args.action == "on":
@@ -96,6 +109,14 @@ def main() -> None:
     elif args.action == "set-overview":
         if args.overview_path:
             entry["overviewPath"] = args.overview_path
+        entry["touchedFiles"] = []
+        entry["needsOverviewSync"] = False
+        entry["updatedAt"] = now
+        convs[args.conversation_id] = entry
+        save_store(path, store)
+    elif args.action == "clear-sync":
+        entry["touchedFiles"] = []
+        entry["needsOverviewSync"] = False
         entry["updatedAt"] = now
         convs[args.conversation_id] = entry
         save_store(path, store)

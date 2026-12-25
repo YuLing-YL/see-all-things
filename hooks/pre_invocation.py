@@ -15,7 +15,34 @@ def state_file_path(artifact_dir: str) -> Path:
     return Path(artifact_dir) / "scratch" / "see_all_state.json"
 
 
-def build_reminder(state: dict) -> str:
+def quiz_file_path(artifact_dir: str) -> Path:
+    return Path(artifact_dir) / "scratch" / "see_all_quiz.json"
+
+
+def open_quiz_topics(artifact_dir: str, conversation_id: str | None) -> list[str]:
+    path = quiz_file_path(artifact_dir)
+    if not path.is_file():
+        return []
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return []
+    items = data.get("items") if isinstance(data, dict) else None
+    if not isinstance(items, list):
+        return []
+    topics = []
+    for item in items:
+        if not isinstance(item, dict) or item.get("mastered"):
+            continue
+        if conversation_id and item.get("conversationId") and item["conversationId"] != conversation_id:
+            continue
+        topic = item.get("topic")
+        if topic:
+            topics.append(str(topic))
+    return topics[:2]
+
+
+def build_reminder(state: dict, artifact_dir: str, conversation_id: str | None) -> str:
     quiz_enabled = bool(state.get("quiz", False))
     level = state.get("level") or "balanced"
     overview_path = state.get("overviewPath") or "architecture-overview.md"
@@ -24,14 +51,22 @@ def build_reminder(state: dict) -> str:
         "tiny edits (copy/style/typo) -> 1-2 sentences, skip diagram; "
         "logic/module changes -> focused Before/After Mermaid diff diagram (highlight added/changed/removed nodes with classDef) "
         "+ real file/function names with clickable file:// links + 1-line design trade-off + 1-line Blast Radius (affected callers & regression checks); "
-        f"major architectural changes -> also update {overview_path}."
+        f"major architectural changes -> also update {overview_path} and append a 3-5 line ADR entry to docs/architecture-decisions.md."
     ]
+    if state.get("needsOverviewSync"):
+        count = len(state.get("touchedFiles") or [])
+        parts.append(
+            f" [AUTO-DETECT] {count} file(s) or a core config changed since last sync — include a focused diff diagram and consider updating {overview_path} + ADR log, then clear the flag with toggle_state.py clear-sync."
+        )
     if level == "beginner":
         parts.append(" [level=beginner] Define key concepts plainly and use a brief analogy.")
     elif level == "senior":
         parts.append(" [level=senior] Skip basics; focus on trade-offs, invariants, and edge cases.")
     if quiz_enabled:
         parts.append(" [quiz ON] End key changes with 1 brief intuition-check question tied to the diagram.")
+        topics = open_quiz_topics(artifact_dir, conversation_id)
+        if topics:
+            parts.append(f" [quiz review] Revisit weakly understood topic(s) when relevant: {', '.join(topics)}.")
     parts.append(" Follow the user's language.")
     return "".join(parts)
 
@@ -84,7 +119,7 @@ def main() -> None:
         "injectSteps": [
             {
                 "systemMessage": {
-                    "systemMessage": build_reminder(conv_state)
+                    "systemMessage": build_reminder(conv_state, artifact_dir, conversation_id)
                 }
             }
         ]

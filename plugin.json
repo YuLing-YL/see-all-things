@@ -1,0 +1,15 @@
+{
+  "name": "see-all-things",
+  "displayName": "See All Things",
+  "description": "A per-conversation architecture explainer: run /see-all to keep AI coding transparent with code-grounded Mermaid diagrams, design trade-offs, and a living architecture overview artifact.",
+  "version": "0.1.0",
+  "author": "YuLing-YL",
+  "homepage": "https://github.com/YuLing-YL/see-all-things",
+  "repository": "https://github.com/YuLing-YL/see-all-things",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "/see-all",
+    "/see-all --quiz",
+    "/see-all --full"
+  ]
+}

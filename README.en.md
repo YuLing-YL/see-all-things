@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-34D399?style=flat-square" /></a>
+  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.2.0-34D399?style=flat-square" /></a>
   <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-Skill%20%2B%20Hook-60A5FA?style=flat-square" />
   <img alt="Agents" src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-A78BFA?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/deps-Python%20stdlib%20only-111827?style=flat-square" />
@@ -72,6 +72,26 @@ AI coding makes it easy to ship fast while **understanding nothing**:
       Ends key changes with 1 short question tied to the diagram to fight the illusion of understanding.
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <strong>🟢🟡🔴 Before / After Diff Diagrams</strong><br />
+      Highlights added, modified, and removed (dashed) nodes with Mermaid <code>classDef</code> so you spot the exact flow delta instantly.
+    </td>
+    <td width="50%">
+      <strong>🗺️ Interactive HTML Map (<code>--ui</code>)</strong><br />
+      Zero-dependency single-file <code>architecture-map.html</code> with search, layer/diff filters, upstream/downstream tracing, and light/dark theme toggle.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>💥 Blast Radius Alerts</strong><br />
+      Lists affected upstream/downstream callers and regression checks on logic or architectural changes.
+    </td>
+    <td width="50%">
+      <strong>🎯 Beginner / Senior Levels (<code>--level</code>)</strong><br />
+      <code>beginner</code> adds plain explanations and analogies; <code>senior</code> focuses on invariants, edge cases, and trade-offs.
+    </td>
+  </tr>
 </table>
 
 ---
@@ -84,6 +104,8 @@ AI coding makes it easy to ship fast while **understanding nothing**:
 | `/see-all off` | Disable persistent mode for this conversation |
 | `/see-all --quiz` | Enable mode with 1 intuition-check question after key changes |
 | `/see-all --quiz off` | Disable quiz questions while keeping `/see-all` on |
+| `/see-all --level beginner\|senior\|balanced` | Switch perspective (beginner analogy / senior trade-offs / balanced default) |
+| `/see-all --ui` | Generate a zero-dependency interactive HTML architecture map |
 | `/see-all --full` | Re-scan the project and regenerate `architecture-overview.md` |
 | `/see-all --deep` | Deep-dive explanation for the current turn only |
 

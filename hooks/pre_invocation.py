@@ -7,7 +7,6 @@ Always fails open (prints `{}`) so normal turns are never blocked.
 """
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -18,17 +17,21 @@ def state_file_path(artifact_dir: str) -> Path:
 
 def build_reminder(state: dict) -> str:
     quiz_enabled = bool(state.get("quiz", False))
+    level = state.get("level") or "balanced"
     overview_path = state.get("overviewPath") or "architecture-overview.md"
     parts = [
-        "[see-all mode ON] Explain how changes work with adaptive detail: "
+        "[see-all mode ON] Explain changes with adaptive detail: "
         "tiny edits (copy/style/typo) -> 1-2 sentences, skip diagram; "
-        "logic/module changes -> focused Mermaid diagram with real file/function names + clickable file:// links + 1-line design trade-off; "
+        "logic/module changes -> focused Before/After Mermaid diff diagram (highlight added/changed/removed nodes with classDef) "
+        "+ real file/function names with clickable file:// links + 1-line design trade-off + 1-line Blast Radius (affected callers & regression checks); "
         f"major architectural changes -> also update {overview_path}."
     ]
+    if level == "beginner":
+        parts.append(" [level=beginner] Define key concepts plainly and use a brief analogy.")
+    elif level == "senior":
+        parts.append(" [level=senior] Skip basics; focus on trade-offs, invariants, and edge cases.")
     if quiz_enabled:
-        parts.append(
-            " [quiz ON] End key changes with 1 brief intuition-check question tied to the diagram."
-        )
+        parts.append(" [quiz ON] End key changes with 1 brief intuition-check question tied to the diagram.")
     parts.append(" Follow the user's language.")
     return "".join(parts)
 
@@ -63,7 +66,6 @@ def main() -> None:
         print("{}")
         return
 
-    # Support either flat state or conversationId-keyed map.
     if isinstance(data, dict) and conversation_id and isinstance(data.get("conversations"), dict):
         conv_state = data["conversations"].get(conversation_id)
     else:
@@ -73,7 +75,6 @@ def main() -> None:
         print("{}")
         return
 
-    # If the state file recorded a different conversationId, ignore it.
     recorded_id = conv_state.get("conversationId")
     if recorded_id and conversation_id and recorded_id != conversation_id:
         print("{}")

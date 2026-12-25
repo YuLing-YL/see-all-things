@@ -34,10 +34,15 @@ def main() -> None:
     parser.add_argument("--conversation-id", required=True, help="Current conversation ID.")
     parser.add_argument(
         "action",
-        choices=["on", "off", "status", "quiz-on", "quiz-off", "set-overview"],
+        choices=["on", "off", "status", "quiz-on", "quiz-off", "set-overview", "set-level"],
         help="State action to perform.",
     )
     parser.add_argument("--quiz", action="store_true", help="Enable quiz mode when turning on.")
+    parser.add_argument(
+        "--level",
+        choices=["beginner", "balanced", "senior"],
+        help="Explanation perspective level.",
+    )
     parser.add_argument("--overview-path", help="Path to the architecture overview artifact.")
     args = parser.parse_args()
 
@@ -48,14 +53,18 @@ def main() -> None:
         "conversationId": args.conversation_id,
         "enabled": False,
         "quiz": False,
+        "level": "balanced",
         "overviewPath": "",
     }
+    entry.setdefault("level", "balanced")
     now = datetime.now(timezone.utc).isoformat()
 
     if args.action == "on":
         entry["enabled"] = True
         if args.quiz:
             entry["quiz"] = True
+        if args.level:
+            entry["level"] = args.level
         if args.overview_path:
             entry["overviewPath"] = args.overview_path
         entry["updatedAt"] = now
@@ -74,6 +83,13 @@ def main() -> None:
         save_store(path, store)
     elif args.action == "quiz-off":
         entry["quiz"] = False
+        entry["updatedAt"] = now
+        convs[args.conversation_id] = entry
+        save_store(path, store)
+    elif args.action == "set-level":
+        if args.level:
+            entry["level"] = args.level
+        entry["enabled"] = True
         entry["updatedAt"] = now
         convs[args.conversation_id] = entry
         save_store(path, store)

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__TITLE__ — See All Things</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #11182c;
+      --panel-2: #17213a;
+      --border: #263354;
+      --text: #e6ecf8;
+      --muted: #93a3c7;
+      --accent: #60a5fa;
+      --added: #34d399;
+      --changed: #fbbf24;
+      --removed: #f87171;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    [data-theme="light"] {
+      --bg: #f4f7fb;
+      --panel: #ffffff;
+      --panel-2: #edf2f9;
+      --border: #d5dfef;
+      --text: #162138;
+      --muted: #5a6c8e;
+      --accent: #2563eb;
+      --added: #059669;
+      --changed: #d97706;
+      --removed: #dc2626;
+      --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+    .app { display: grid; grid-template-rows: 58px 1fr; height: 100vh; overflow: hidden; }
+    header {
+      display: flex; align-items: center; gap: 12px;
+      padding: 0 18px; background: var(--panel); border-bottom: 1px solid var(--border);
+      z-index: 5;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; white-space: nowrap; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--added); box-shadow: 0 0 10px var(--added); }
+    .search {
+      flex: 1; max-width: 320px; padding: 8px 12px;
+      border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); outline: none; font-size: 13px;
+    }
+    .search:focus { border-color: var(--accent); }
+    .filters { display: flex; gap: 6px; flex-wrap: nowrap; overflow-x: auto; }
+    .chip {
+      padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border);
+      background: transparent; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap;
+    }
+    .chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .spacer { flex: 1; }
+    .btn {
+      padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--panel-2); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+
+    main { display: grid; grid-template-columns: 1fr 340px; min-height: 0; position: relative; }
+    .canvas-wrap { position: relative; overflow: auto; background:
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--border) 60%, transparent) 1px, transparent 0);
+      background-size: 24px 24px;
+    }
+    svg#edges { position: absolute; top: 0; left: 0; pointer-events: none; overflow: visible; }
+    .grid {
+      position: relative; padding: 28px; display: flex; flex-direction: column; gap: 28px;
+      min-width: 680px; z-index: 2;
+    }
+    .layer-title {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--muted); margin-bottom: 10px; font-weight: 600;
+    }
+    .layer-nodes { display: flex; flex-wrap: wrap; gap: 16px; }
+    .node {
+      width: 208px; padding: 12px 14px; border-radius: 12px;
+      background: var(--panel); border: 1.5px solid var(--border);
+      box-shadow: var(--shadow); cursor: pointer; transition: transform .12s, border-color .12s, opacity .15s;
+    }
+    .node:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .node.selected { border-color: var(--accent); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 35%, transparent), var(--shadow); }
+    .node.dim { opacity: 0.25; }
+    .node.status-added { border-color: var(--added); }
+    .node.status-changed { border-color: var(--changed); }
+    .node.status-removed { border-color: var(--removed); border-style: dashed; }
+    .node-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-bottom: 4px; }
+    .node-name { font-weight: 650; font-size: 13.5px; word-break: break-word; }
+    .badge {
+      font-size: 10px; padding: 2px 6px; border-radius: 999px; font-weight: 600; text-transform: uppercase;
+    }
+    .badge-added { background: color-mix(in srgb, var(--added) 18%, transparent); color: var(--added); }
+    .badge-changed { background: color-mix(in srgb, var(--changed) 18%, transparent); color: var(--changed); }
+    .badge-removed { background: color-mix(in srgb, var(--removed) 18%, transparent); color: var(--removed); }
+    .node-file { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: var(--muted); word-break: break-all; }
+    .node-desc { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+    aside {
+      background: var(--panel); border-left: 1px solid var(--border);
+      padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px;
+    }
+    .card {
+      background: var(--panel-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px 14px;
+    }
+    .card h3 { margin: 0 0 8px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .detail-title { font-size: 16px; font-weight: 700; margin: 0 0 6px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); word-break: break-all; }
+    .list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+    .list li {
+      font-size: 12.5px; padding: 6px 8px; border-radius: 6px;
+      background: var(--panel); border: 1px solid var(--border); cursor: pointer;
+    }
+    .list li:hover { border-color: var(--accent); }
+    .legend { display: flex; gap: 10px; flex-wrap: wrap; font-size: 11.5px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .swatch { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .summary { font-size: 13px; line-height: 1.55; color: var(--text); }
+    @media (max-width: 860px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 1fr 260px; }
+      aside { border-left: none; border-top: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand"><span class="dot"></span><span id="title">See All Things</span></div>
+      <input id="search" class="search" type="search" placeholder="Search module / file / role..." />
+      <div id="filters" class="filters"></div>
+      <div class="spacer"></div>
+      <button id="resetBtn" class="btn">Reset</button>
+      <button id="themeBtn" class="btn">Light / Dark</button>
+    </header>
+    <main>
+      <div id="canvasWrap" class="canvas-wrap">
+        <svg id="edges"></svg>
+        <div id="grid" class="grid"></div>
+      </div>
+      <aside>
+        <div class="card">
+          <h3>Overview</h3>
+          <div id="summary" class="summary"></div>
+          <div class="legend" style="margin-top:10px;">
+            <span><i class="swatch" style="background:var(--added)"></i>Added</span>
+            <span><i class="swatch" style="background:var(--changed)"></i>Changed</span>
+            <span><i class="swatch" style="background:var(--removed)"></i>Removed</span>
+          </div>
+        </div>
+        <div id="detail" class="card">
+          <h3>Selected Node</h3>
+          <div class="summary" style="color:var(--muted)">Click any module card to highlight its upstream/downstream flow and inspect details.</div>
+        </div>
+        <div class="card">
+          <h3>Trade-offs</h3>
+          <ul id="tradeoffs" class="list"></ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Replace the JSON block below when generating an interactive view for a project -->
+  <script id="arch-data" type="application/json">__DATA_JSON__</script>
+  <script>
+    const raw = document.getElementById('arch-data').textContent.trim();
+    const fallbackData = {
+      title: 'See All Things',
+      summary: 'Interactive architecture map. Click a node to trace upstream and downstream dependencies.',
+      layers: ['Entry', 'Core', 'Storage'],
+      nodes: [
+        { id: 'cmd', layer: 'Entry', label: '/see-all Skill', file: 'skills/see-all/SKILL.md', role: 'Parses flags and drives explanation rules.', status: 'changed' },
+        { id: 'toggle', layer: 'Core', label: 'toggle_state.py', file: 'skills/see-all/scripts/toggle_state.py', role: 'Persists enabled, quiz, level, and overviewPath.', status: 'changed' },
+        { id: 'hook', layer: 'Core', label: 'pre_invocation.py', file: 'hooks/pre_invocation.py', role: 'Injects concise reminder on invocationNum == 0.', status: 'unchanged' },
+        { id: 'state', layer: 'Storage', label: 'see_all_state.json', file: 'scratch/see_all_state.json', role: 'Per-conversation JSON state store.', status: 'unchanged' }
+      ],
+      edges: [
+        { from: 'cmd', to: 'toggle', label: 'update' },
+        { from: 'toggle', to: 'state', label: 'write' },
+        { from: 'hook', to: 'state', label: 'read' }
+      ],
+      tradeoffs: [
+        'Single-file zero-dependency HTML stays portable across every browser and repo.'
+      ]
+    };
+    let DATA = fallbackData;
+    try {
+      if (raw && raw !== '__DATA_JSON__') DATA = JSON.parse(raw);
+    } catch (_) {}
+
+    const grid = document.getElementById('grid');
+    const svg = document.getElementById('edges');
+    const wrap = document.getElementById('canvasWrap');
+    const detail = document.getElementById('detail');
+    const filtersEl = document.getElementById('filters');
+    const searchEl = document.getElementById('search');
+    document.getElementById('title').textContent = DATA.title || 'See All Things';
+    document.getElementById('summary').textContent = DATA.summary || '';
+    const tradeoffsEl = document.getElementById('tradeoffs');
+    (DATA.tradeoffs || []).forEach(t => {
+      const li = document.createElement('li');
+      li.style.cursor = 'default';
+      li.textContent = t;
+      tradeoffsEl.appendChild(li);
+    });
+
+    const layers = DATA.layers && DATA.layers.length
+      ? DATA.layers
+      : [...new Set((DATA.nodes || []).map(n => n.layer || 'Modules'))];
+
+    let activeFilter = 'all';
+    let selectedId = null;
+
+    function makeChip(label, value) {
+      const b = document.createElement('button');
+      b.className = 'chip' + (activeFilter === value ? ' active' : '');
+      b.textContent = label;
+      b.onclick = () => {
+        activeFilter = value;
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        b.classList.add('active');
+        applyHighlight();
+      };
+      return b;
+    }
+    filtersEl.appendChild(makeChip('All', 'all'));
+    filtersEl.appendChild(makeChip('Changed', 'changed-only'));
+    layers.forEach(l => filtersEl.appendChild(makeChip(l, 'layer:' + l)));
+
+    const nodeEls = new Map();
+    layers.forEach(layerName => {
+      const section = document.createElement('section');
+      const title = document.createElement('div');
+      title.className = 'layer-title';
+      title.textContent = layerName;
+      const box = document.createElement('div');
+      box.className = 'layer-nodes';
+      (DATA.nodes || []).filter(n => (n.layer || 'Modules') === layerName).forEach(n => {
+        const el = document.createElement('div');
+        el.className = 'node' + (n.status && n.status !== 'unchanged' ? ' status-' + n.status : '');
+        el.dataset.id = n.id;
+        const badge = n.status && n.status !== 'unchanged'
+          ? `<span class="badge badge-${n.status}">${n.status}</span>` : '';
+        el.innerHTML = `
+          <div class="node-head"><span class="node-name">${n.label}</span>${badge}</div>
+          <div class="node-file">${n.file || ''}</div>
+          <div class="node-desc">${n.role || ''}</div>`;
+        el.onclick = () => {
+          selectedId = selectedId === n.id ? null : n.id;
+          renderDetail();
+          applyHighlight();
+        };
+        box.appendChild(el);
+        nodeEls.set(n.id, el);
+      });
+      section.appendChild(title);
+      section.appendChild(box);
+      grid.appendChild(section);
+    });
+
+    function relatedSet(id) {
+      const s = new Set([id]);
+      (DATA.edges || []).forEach(e => {
+        if (e.from === id) s.add(e.to);
+        if (e.to === id) s.add(e.from);
+      });
+      return s;
+    }
+
+    function drawEdges() {
+      const w = Math.max(wrap.scrollWidth, grid.scrollWidth);
+      const h = Math.max(wrap.scrollHeight, grid.scrollHeight);
+      svg.setAttribute('width', w);
+      svg.setAttribute('height', h);
+      const wrapRect = wrap.getBoundingClientRect();
+      const rel = selectedId ? relatedSet(selectedId) : null;
+      let html = `<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="currentColor" /></marker></defs>`;
+      (DATA.edges || []).forEach(e => {
+        const a = nodeEls.get(e.from);
+        const b = nodeEls.get(e.to);
+        if (!a || !b) return;
+        const ra = a.getBoundingClientRect();
+        const rb = b.getBoundingClientRect();
+        const x1 = ra.left - wrapRect.left + wrap.scrollLeft + ra.width / 2;
+        const y1 = ra.top - wrapRect.top + wrap.scrollTop + ra.height;
+        const x2 = rb.left - wrapRect.left + wrap.scrollLeft + rb.width / 2;
+        const y2 = rb.top - wrapRect.top + wrap.scrollTop;
+        const midY = (y1 + y2) / 2;
+        const active = !rel || (e.from === selectedId || e.to === selectedId);
+        const stroke = active ? (selectedId ? 'var(--accent)' : 'var(--muted)') : 'var(--border)';
+        const opacity = active ? 0.85 : 0.2;
+        html += `<g style="color:${stroke};opacity:${opacity}">
+          <path d="M ${x1} ${y1} C ${x1} ${midY}, ${x2} ${midY}, ${x2} ${y2}" fill="none" stroke="currentColor" stroke-width="${active && selectedId ? 2.2 : 1.5}" marker-end="url(#arr)" />
+          ${e.label ? `<text x="${(x1+x2)/2}" y="${midY-4}" text-anchor="middle" font-size="10.5" fill="var(--muted)">${e.label}</text>` : ''}
+        </g>`;
+      });
+      svg.innerHTML = html;
+    }
+
+    function applyHighlight() {
+      const q = searchEl.value.trim().toLowerCase();
+      const rel = selectedId ? relatedSet(selectedId) : null;
+      (DATA.nodes || []).forEach(n => {
+        const el = nodeEls.get(n.id);
+        if (!el) return;
+        const matchQuery = !q || [n.label, n.file, n.role, n.layer].join(' ').toLowerCase().includes(q);
+        const matchFilter =
+          activeFilter === 'all' ||
+          (activeFilter === 'changed-only' && n.status && n.status !== 'unchanged') ||
+          (activeFilter === 'layer:' + (n.layer || 'Modules'));
+        const matchSel = !rel || rel.has(n.id);
+        el.classList.toggle('selected', n.id === selectedId);
+        el.classList.toggle('dim', !(matchQuery && matchFilter && matchSel));
+      });
+      drawEdges();
+    }
+
+    function renderDetail() {
+      if (!selectedId) {
+        detail.innerHTML = `<h3>Selected Node</h3><div class="summary" style="color:var(--muted)">Click any module card to highlight its upstream/downstream flow and inspect details.</div>`;
+        return;
+      }
+      const n = (DATA.nodes || []).find(x => x.id === selectedId);
+      const upstream = (DATA.edges || []).filter(e => e.to === selectedId).map(e => e.from);
+      const downstream = (DATA.edges || []).filter(e => e.from === selectedId).map(e => e.to);
+      const mkList = ids => ids.length
+        ? ids.map(id => {
+            const target = (DATA.nodes || []).find(x => x.id === id);
+            return `<li onclick="selectNode('${id}')">${target ? target.label : id}</li>`;
+          }).join('')
+        : '<li style="cursor:default;color:var(--muted)">None</li>';
+      detail.innerHTML = `
+        <h3>Selected Node</h3>
+        <div class="detail-title">${n.label}</div>
+        <div class="mono">${n.file || ''}</div>
+        <div class="summary" style="margin-top:8px;">${n.role || ''}</div>
+        ${n.risk ? `<div class="summary" style="margin-top:8px;color:var(--changed);"><strong>Blast radius:</strong> ${n.risk}</div>` : ''}
+        <h3 style="margin-top:14px;">Upstream</h3><ul class="list">${mkList(upstream)}</ul>
+        <h3 style="margin-top:12px;">Downstream</h3><ul class="list">${mkList(downstream)}</ul>`;
+    }
+
+    window.selectNode = id => {
+      selectedId = id;
+      renderDetail();
+      applyHighlight();
+    };
+
+    searchEl.addEventListener('input', applyHighlight);
+    document.getElementById('resetBtn').onclick = () => {
+      selectedId = null;
+      activeFilter = 'all';
+      searchEl.value = '';
+      document.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('active', i === 0));
+      renderDetail();
+      applyHighlight();
+    };
+    document.getElementById('themeBtn').onclick = () => {
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    };
+    window.addEventListener('resize', drawEdges);
+    requestAnimationFrame(drawEdges);
+  </script>
+</body>
+</html>

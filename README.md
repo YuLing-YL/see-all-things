@@ -18,7 +18,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.1.0-34D399?style=flat-square" /></a>
+  <a href="https://github.com/YuLing-YL/see-all-things/releases"><img alt="Release" src="https://img.shields.io/badge/release-v0.2.0-34D399?style=flat-square" /></a>
   <img alt="Antigravity" src="https://img.shields.io/badge/Antigravity-Skill%20%2B%20Hook-60A5FA?style=flat-square" />
   <img alt="Agents" src="https://img.shields.io/badge/Works%20with-Claude%20Code%20%7C%20Codex%20%7C%20WorkBuddy-A78BFA?style=flat-square" />
   <img alt="Dependencies" src="https://img.shields.io/badge/deps-Python%20stdlib%20only-111827?style=flat-square" />
@@ -72,6 +72,26 @@
       关键改动结尾抛出 1 个结合图示的直觉检验题，帮你确认自己是真的看懂了，而不是“以为看懂了”。
     </td>
   </tr>
+  <tr>
+    <td width="50%">
+      <strong>🟢🟡🔴 Before / After 差异图</strong><br />
+      通过 Mermaid <code>classDef</code> 高亮新增、修改与移除（虚线）的节点与连线，一眼看清本次到底改了哪条链路。
+    </td>
+    <td width="50%">
+      <strong>🗺️ 交互式单文件 HTML 视图（<code>--ui</code>）</strong><br />
+      零外部依赖的 <code>architecture-map.html</code>：支持搜索、分层/变更筛选、点击高亮上下游依赖、亮/暗主题切换与风险提示。
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <strong>💥 风险雷达（Blast Radius）</strong><br />
+      逻辑或架构改动时，自动列出受影响的上下游调用文件与回归测试关注点，避免“改 A 炸 B”。
+    </td>
+    <td width="50%">
+      <strong>🎯 新手 / 资深视角（<code>--level</code>）</strong><br />
+      <code>beginner</code> 用通俗类比讲透概念；<code>senior</code> 跳过基础，直奔不变量、边界条件与设计取舍。
+    </td>
+  </tr>
 </table>
 
 ---
@@ -84,6 +104,8 @@
 | `/see-all off` | 关闭当前对话的常开模式 |
 | `/see-all --quiz` | 开启模式并打开关键改动后的小测提问 |
 | `/see-all --quiz off` | 关闭小测提问，保留 `/see-all` 模式 |
+| `/see-all --level beginner\|senior\|balanced` | 切换讲解视角（新手类比 / 资深取舍与边界 / 默认平衡） |
+| `/see-all --ui` | 生成零依赖交互式单文件 HTML 架构图（`architecture-map.html`） |
 | `/see-all --full` | 重新扫描项目并从头生成 `architecture-overview.md` |
 | `/see-all --deep` | 仅对本轮做深度讲解（方案对比 + 边界情况 + 1 道小测） |
 
@@ -176,9 +198,11 @@ see-all-things/
 │   └── pre_invocation.py            # 按对话状态轻量注入提醒（fail-open）
 └── skills/
     └── see-all/
-        ├── SKILL.md                 # /see-all 指令规范、自适应详略与跨宿主兜底
+        ├── SKILL.md                 # /see-all 指令规范、差异图、影响面与跨宿主兜底
+        ├── templates/
+        │   └── architecture-ui.html # 零依赖交互式单文件 HTML 架构图模板
         └── scripts/
-            └── toggle_state.py      # 会话级状态读写脚本（on/off/quiz/set-overview）
+            └── toggle_state.py      # 会话级状态读写脚本（on/off/quiz/level/set-overview）
 ```
 
 ---
